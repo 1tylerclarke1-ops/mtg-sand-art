@@ -1,0 +1,17 @@
+# One exact card name per line. The daily job takes the first one not already in history.json.
+# When this list runs out it picks a random rare/mythic with high-res art.
+Chandra, Torch of Defiance
+Sheoldred, the Apocalypse
+Ragavan, Nimble Pilferer
+The One Ring
+Atraxa, Grand Unifier
+Jace, the Mind Sculptor
+Liliana of the Veil
+Elesh Norn, Mother of Machines
+Craterhoof Behemoth
+Emrakul, the Aeons Torn
+Teferi, Hero of Dominaria
+Nicol Bolas, Dragon-God
+Thalia, Guardian of Thraben
+Griselbrand
+Ugin, the Spirit Dragon
