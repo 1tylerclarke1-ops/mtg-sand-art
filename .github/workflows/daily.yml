@@ -1,0 +1,63 @@
+name: Daily sand-art video
+
+on:
+  # Timer off until the Kaggle AI version replaces this code-only renderer.
+  # To switch it back on, remove the # from the next two lines.
+  # schedule:
+  #   - cron: "43 17 * * *"      # every day 17:43 UTC (17:43 UK in winter, 18:43 in summer)
+  workflow_dispatch:
+    inputs:
+      card:
+        description: "Exact card name (leave blank for the queue / a random card)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency: daily-video
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Render today's video
+        run: python daily.py --card "${{ github.event.inputs.card }}"
+
+      - name: Publish to a GitHub Release (download link for manual posting / Metricool)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="day-$(date -u +%Y-%m-%d)-${{ github.run_number }}"
+          CARD=$(python -c "import json;print(json.load(open('out/captions.json'))['card'])")
+          gh release create "$TAG" out/video.mp4 out/captions.json out/caption_facebook.txt \
+             out/caption_instagram.txt out/caption_youtube.txt \
+             --title "$(date -u +%Y-%m-%d): $CARD" --notes-file out/caption_facebook.txt
+
+      - name: Post to Facebook Page (only if secrets are set)
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: python post_facebook.py
+
+      - name: Save history (also keeps the scheduled job alive)
+        run: |
+          git config user.name "sand-art-bot"
+          git config user.email "sand-art-bot@users.noreply.github.com"
+          git add history.json
+          git commit -m "Posted $(date -u +%Y-%m-%d)" || echo "nothing to commit"
+          git push
