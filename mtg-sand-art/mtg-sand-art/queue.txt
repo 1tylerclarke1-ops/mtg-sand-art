@@ -1,0 +1,2 @@
+# Priority list: any exact card names here jump the queue (one per line), whatever the day's difficulty.
+# Leave empty to let the weekly difficulty plan choose (cards.py).
