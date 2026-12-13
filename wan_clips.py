@@ -11,7 +11,7 @@ GGUF_COMMIT = "6ea2651e7df66d7585f6ffee804b20e92fb38b8a"
 WORK = os.environ.get("SANDART_WORK", "/tmp/sandart")
 COMFY = os.path.join(WORK, "ComfyUI")
 MODELS = os.path.join(WORK, "models")
-QUANT_PREFS = ["Q4_K_S", "Q4_K_M", "Q4_0", "Q3_K_M"]
+QUANT_PREFS = ["Q3_K_M", "Q3_K_S", "Q4_K_S", "Q4_0"]  # Q3: ~7 GB each, fits Kaggle RAM
 
 
 def sh(cmd, **kw):
@@ -58,7 +58,7 @@ def download_models():
     # text encoder: compressed GGUF (~4 GB RAM) instead of the 7 GB fp8 file
     try:
         te = list_repo_files("city96/umt5-xxl-encoder-gguf", token=tok)
-        te_file = _find(te, [".gguf"], ["Q5_K_M", "Q4_K_M", "Q6_K"])
+        te_file = _find(te, [".gguf"], ["Q4_K_M", "Q4_K_S", "Q5_K_M"])
     except Exception:
         te_file = None
     if te_file:
@@ -86,7 +86,7 @@ class Server:
         log = open(os.path.join(WORK, f"comfy_gpu{gpu}.log"), "w")
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu))
         self.proc = subprocess.Popen([sys.executable, "main.py", "--listen", "127.0.0.1", "--port", str(self.port),
-                                      "--disable-auto-launch", "--output-directory", os.path.join(WORK, f"out{gpu}"),
+                                      "--disable-auto-launch", "--cache-none", "--output-directory", os.path.join(WORK, f"out{gpu}"),
                                       "--input-directory", os.path.join(WORK, "in")],
                                      cwd=COMFY, env=env, stdout=log, stderr=subprocess.STDOUT)
         for _ in range(300):
